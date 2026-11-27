@@ -644,7 +644,10 @@ class RateLeftPanel implements RateVariant {
         const heroWidth = STARS * LEFT_HERO_STAR + (STARS - 1) * PIP_GAP;
         const heroX = (LEFT_WIDTH - heroWidth) / 2;
         for (let i = 0; i < STARS; i++) {
-            const star = new RateStar(game, `rateLeftHero${i}`, this.panel, () => onRate(0, i + 1));
+            // Capture the value in a per-iteration const: TSTL compiles the for-counter to one shared
+            // local, so a closure over `i` sees its final value (5) - every star would send 6.
+            const value = i + 1;
+            const star = new RateStar(game, `rateLeftHero${i}`, this.panel, () => onRate(0, value));
             star.frame.setSize(LEFT_HERO_STAR, LEFT_HERO_STAR);
             star.frame.setPoint(FRAMEPOINT_TOPLEFT, this.panel, FRAMEPOINT_TOPLEFT, heroX + i * (LEFT_HERO_STAR + PIP_GAP), heroY);
             this.hero.push(star);
@@ -671,7 +674,8 @@ class RateLeftPanel implements RateVariant {
             word.setPoint(FRAMEPOINT_TOPRIGHT, this.panel, FRAMEPOINT_TOPRIGHT, -EDGE, y);
             const cells: RateStar[] = [];
             for (let i = 0; i < STARS; i++) {
-                const star = new RateStar(game, `rateLeft${r}_${i}`, this.panel, () => onRate(index, i + 1));
+                const value = i + 1;  // per-iteration const, not the shared for-counter (see hero loop)
+                const star = new RateStar(game, `rateLeft${r}_${i}`, this.panel, () => onRate(index, value));
                 star.frame.setSize(catSize, catSize);
                 star.frame.setPoint(FRAMEPOINT_TOPLEFT, this.panel, FRAMEPOINT_TOPLEFT,
                     starsLeft + i * slot + (slot - catSize) / 2, y);
