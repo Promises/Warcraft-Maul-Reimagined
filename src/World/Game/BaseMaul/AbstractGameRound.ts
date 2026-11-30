@@ -97,6 +97,7 @@ export abstract class AbstractGameRound {
         SendMessage(`Level ${this._currentWave} - ${wave.GetName()}`);
         // Wave N is spawning, so wave N-1 has completed: fire the bot's optional rate-at-wave trigger.
         this.game.checkRateAtWave(this._currentWave - 1);
+        this.game.experience.onWaveStart(this._currentWave);
         // Adaptive difficulty (when on): apply the exponential rise step on a step wave BEFORE this
         // wave's creeps spawn (so they use the risen difficulty), then capture the per-wave snapshot.
         const engine = this.game.adaptiveDifficulty;

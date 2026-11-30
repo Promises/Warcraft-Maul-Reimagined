@@ -24,6 +24,7 @@ import {HybridBuildPanel} from './Game/Ui/HybridBuild/HybridBuildPanel';
 import {DraftPanel} from './Game/Ui/HybridDraft/DraftPanel';
 import {PlayerSync} from './Game/PlayerSync';
 import {Saves} from './Game/Saves';
+import {ExperienceSave} from './Game/ExperienceSave';
 import {RecipeBook} from './Entity/GenericAbilities/Elementalist/RecipeBook';
 import {ObserverSupport} from './Game/ObserverSupport';
 import {HostDetection} from './Game/HostDetection';
@@ -118,6 +119,7 @@ export class WarcraftMaul {
     public draftPanel: DraftPanel;
     public playerSync: PlayerSync;
     public saves: Saves;
+    public experience: ExperienceSave;
     public recipeBook: RecipeBook;
     public hostDetection: HostDetection;
     public observerSupport: ObserverSupport;
@@ -281,7 +283,7 @@ export class WarcraftMaul {
         for (const broadcast of
             ['version', 'settings-final', 'race', 'wave', 'wave-end', 'game-end', 'difficulty-mode', 'difficulty',
              'adapt-tuning', 'adapt-global', 'adapt-lane', 'adapt-econ', 'adapt-leak', 'adapt-towers', 'adapt-rate',
-             'adapt-rate-preview']) {
+             'adapt-rate-preview', 'exp']) {
             this.playerSync.registerBroadcast(broadcast);
         }
         this.hybridBuildPanel = new HybridBuildPanel(this);
@@ -293,6 +295,7 @@ export class WarcraftMaul {
         this.ratePanel = new RatePanel(this);
         this.diffVote = new Vote(this);
         this.actionBar = new ActionBar(this);
+        this.experience = new ExperienceSave(this);
         installSlopHooks(this);
     }
 

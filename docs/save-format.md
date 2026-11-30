@@ -40,6 +40,9 @@ A part owns one section and only ever adds to the end of it, so any map version 
   found, over the same list; and which Ascended the player has made, over the six
   Primals in `RESULTS` order. The last two came later: a save without them reads them as empty, so
   an old book counts every entry as found.
+- **2 is the experience count** (`ExperienceSave.ts`): one smart number, games finished (wave 3
+  reached while the player was still in). It auto-shows the sample maze for a player's first few
+  games. An old save without section 2 reads it as 0.
 - **Reading stops at the section's length.** A field an older save lacks takes its default.
 - **Unknown sections are kept.** An older map version keeps a newer section's bits as they are and
   writes them back, so playing an old version never loses progress.

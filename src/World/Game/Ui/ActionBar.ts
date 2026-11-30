@@ -32,6 +32,8 @@ export class ActionBar {
     private readonly buttons: AbstractActionButton[] = [];
     private readonly hybridBuild: HybridBuildButton;
     private readonly recipeBook: RecipeBookButton;
+    // Exposed so the experience save can auto-show the sample maze and light this button.
+    public exampleMaze!: ExampleMaze;
 
     constructor(game: WarcraftMaul) {
         this.game = game;
@@ -76,7 +78,8 @@ export class ActionBar {
         const first = -span / 2 + BUTTON_PITCH / 2;
         const offset = (index: number): number => first + index * BUTTON_PITCH + (index >= BUTTON_COUNT ? 2 * DIVIDER_GAP : 0);
 
-        this.buttons.push(new ExampleMaze(this.game, this.rail, offset(0), BUTTON_SIZE, 0));
+        this.exampleMaze = new ExampleMaze(this.game, this.rail, offset(0), BUTTON_SIZE, 0);
+        this.buttons.push(this.exampleMaze);
         this.buttons.push(new ClaimButton(this.game, this.rail, offset(1), BUTTON_SIZE, 1));
         const hybridBuild = new HybridBuildButton(this.game, this.rail, offset(2), BUTTON_SIZE, 2);
         this.buttons.push(hybridBuild);
