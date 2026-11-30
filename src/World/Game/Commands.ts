@@ -711,6 +711,12 @@ export class Commands {
             if (this.game.debugMode) {
                 this.game.ratePanel.debugSubmit();
             }
+        } else if (command[0] === 'exp') {
+            // Debug: show the local player's games-played count from the experience save, to check
+            // the bump (reach wave 3) and the save round-trip (restart and read it back).
+            if (this.game.debugMode) {
+                player.sendMessage(`experience: games=${this.game.experience.gamesPlayed(player)}`);
+            }
         } else if (command[0] === 'draft') {
             // Debug: drive the hybrid draft headlessly (the harness can't click the frame buttons).
             // -draft starts a random roll, -draft fixed a deterministic one (same set every run, for
