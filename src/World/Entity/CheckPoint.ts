@@ -47,19 +47,19 @@ export class CheckPoint {
     }
 
     /**
-     * Adaptive difficulty (when on): the first time a creep is found outside its owner's lane, it has
-     * leaked downstream for that player - count it once. Only runs while the adaptive engine exists
-     * and only until a creep has leaked, so the per-crossing cost is bounded.
+     * The first time a creep is found outside its owner's lane it has leaked downstream for that
+     * player - record it once: adapt-leak telemetry in every game, plus the lane's ease when the
+     * adaptive engine is on. Runs only until a creep has leaked, so the per-crossing cost is bounded.
      */
     private CountAdaptiveLeak(creep: Creep): void {
-        const engine = this.worldMap.game.adaptiveDifficulty;
-        if (!engine || creep.hasLeaked) {
+        if (creep.hasLeaked) {
             return;
         }
         const ownArea = this.worldMap.game.mapSettings.PLAYER_AREAS[creep.spawnLane];
         if (ownArea && !ownArea.ContainsCreep(creep)) {
             creep.hasLeaked = true;
-            engine.registerLeak(creep.spawnLane);
+            // Ease the lane only when adaptive is on; the adapt-leak telemetry below is sent every game.
+            this.worldMap.game.adaptiveDifficulty?.registerLeak(creep.spawnLane);
             // Telemetry for a host bot: the leak, with the wave it spawned in and the creep's rawcode.
             this.worldMap.game.playerSync.sendGlobal(
                 'adapt-leak', `${creep.spawnWave}:${creep.spawnLane}:${DecodeFourCC(creep.getTypeId())}`);

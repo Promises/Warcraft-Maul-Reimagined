@@ -101,14 +101,14 @@ export abstract class AbstractGameRound {
         // Adaptive difficulty (when on): apply the exponential rise step on a step wave BEFORE this
         // wave's creeps spawn (so they use the risen difficulty), then capture the per-wave snapshot.
         const engine = this.game.adaptiveDifficulty;
-        if (engine) {
-            if (engine.isRiseStepWave(this._currentWave)) {
-                engine.applyRiseStep();
-            }
-            this.broadcastAdaptiveSnapshot(wave);
-            if (this.game.debugMode) {
-                SendMessage(`|cFF888888[adaptive] wave ${this._currentWave}: ${engine.globalDifficulty()}% global, step ${engine.currentStep()}, ${engine.abilityLevelForWave()} abilities|r`);
-            }
+        if (engine && engine.isRiseStepWave(this._currentWave)) {
+            engine.applyRiseStep();
+        }
+        // Runs every game: the per-player economy and tower mix are captured in Classic too (telemetry
+        // only, never a live input). The adaptive global/lane lines inside stay engine-only.
+        this.broadcastAdaptiveSnapshot(wave);
+        if (engine && this.game.debugMode) {
+            SendMessage(`|cFF888888[adaptive] wave ${this._currentWave}: ${engine.globalDifficulty()}% global, step ${engine.currentStep()}, ${engine.abilityLevelForWave()} abilities|r`);
         }
 
         let spawnAmount: number = 10;
@@ -161,23 +161,29 @@ export abstract class AbstractGameRound {
      * economy is transferable). Broadcast-only (no handler), each line well under 200 chars.
      */
     private broadcastAdaptiveSnapshot(wave: WaveCreep): void {
-        const engine = this.game.adaptiveDifficulty;
-        if (!engine) {
-            return;
-        }
         const sync = this.game.playerSync;
         const w: number = this._currentWave;
-        const type: CREEP_TYPE = wave.getCreepType();
-        const typeTag: string = type === CREEP_TYPE.AIR ? 'air'
-            : type === CREEP_TYPE.BOSS ? 'boss' : type === CREEP_TYPE.CHAMPION ? 'champ' : 'norm';
-        // Headline trajectory (the game record's difficulty_path keys on this one).
-        sync.sendGlobal('difficulty', `${w}:${engine.globalDifficulty()}:${engine.abilityLevelForWave()}`);
-        sync.sendGlobal('adapt-global',
-            `${w}:${engine.globalDifficulty()}:${engine.currentStep()}:${engine.abilityLevelForWave()}:${typeTag}:${this.game.gameLives}`);
-        let trace: string = `wave=${w} global=${engine.globalDifficulty()} step=${engine.currentStep()}`;
+        const engine = this.game.adaptiveDifficulty;
+        // Adaptive-only: the headline trajectory and the global line (engine state).
+        let trace: string = '';
+        if (engine) {
+            const type: CREEP_TYPE = wave.getCreepType();
+            const typeTag: string = type === CREEP_TYPE.AIR ? 'air'
+                : type === CREEP_TYPE.BOSS ? 'boss' : type === CREEP_TYPE.CHAMPION ? 'champ' : 'norm';
+            // Headline trajectory (the game record's difficulty_path keys on this one).
+            sync.sendGlobal('difficulty', `${w}:${engine.globalDifficulty()}:${engine.abilityLevelForWave()}`);
+            sync.sendGlobal('adapt-global',
+                `${w}:${engine.globalDifficulty()}:${engine.currentStep()}:${engine.abilityLevelForWave()}:${typeTag}:${this.game.gameLives}`);
+            trace = `wave=${w} global=${engine.globalDifficulty()} step=${engine.currentStep()}`;
+        }
         for (const player of this.game.players.values()) {
-            sync.sendGlobal('adapt-lane',
-                `${w}:${player.id}:${engine.hpDifficultyForLane(player.lane)}:${engine.leakEaseForLane(player.lane)}:${Math.round(engine.overkillSumForLane(player.lane))}:${engine.overkillCountForLane(player.lane)}:${Math.round(engine.hpPoolForLane(player.lane))}:${engine.deepestReachedForLane(player.lane)}`);
+            // Adaptive-only: the per-lane difficulty/ease/overkill line (engine state).
+            if (engine) {
+                sync.sendGlobal('adapt-lane',
+                    `${w}:${player.id}:${engine.hpDifficultyForLane(player.lane)}:${engine.leakEaseForLane(player.lane)}:${Math.round(engine.overkillSumForLane(player.lane))}:${engine.overkillCountForLane(player.lane)}:${Math.round(engine.hpPoolForLane(player.lane))}:${engine.deepestReachedForLane(player.lane)}`);
+                trace += ` l${player.lane}=${engine.hpDifficultyForLane(player.lane)}`;
+            }
+            // Economy + tower mix: captured in every game (Classic too), never a live input.
             let towerValue: number = 0;
             const towerCounts: Map<number, number> = new Map<number, number>();
             for (const tower of player.towersArray) {
@@ -194,15 +200,16 @@ export abstract class AbstractGameRound {
                 mix += (mix === '' ? '' : ',') + DecodeFourCC(typeId) + '*' + count;
             }
             sync.sendGlobal('adapt-towers', `${w}:${player.id}:${mix}`);
-            trace += ` l${player.lane}=${engine.hpDifficultyForLane(player.lane)}`;
         }
-        // Every client computes identical difficulties; the harness diffs this to catch any divergence.
-        SyncTrace.note('adaptive', trace);
-        if (this.game.scoreBoard) {
-            MultiboardSetItemValueBJ(this.game.scoreBoard.board, 2, 3, `Adaptive ${engine.globalDifficulty()}%`);
+        if (engine) {
+            // Every client computes identical difficulties; the harness diffs this to catch divergence.
+            SyncTrace.note('adaptive', trace);
+            if (this.game.scoreBoard) {
+                MultiboardSetItemValueBJ(this.game.scoreBoard.board, 2, 3, `Adaptive ${engine.globalDifficulty()}%`);
+            }
+            // The capture tallies (overkill, HP pool) covered the window up to this snapshot; reset them.
+            engine.resetWindow();
         }
-        // The capture tallies (overkill, HP pool) covered the window up to this snapshot; reset them.
-        engine.resetWindow();
     }
 
     public abstract GameTimeUpdateEvent(): void;
