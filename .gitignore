@@ -112,3 +112,7 @@ maps/map.w3x/war3map.imp
 # Editor/OS and local tool state
 .DS_Store
 .claude/
+# Local browser UI emulator (superseded by wc3-sim; not part of the map build). Untracked, it made
+# git status dirty, which stamped Beta14.1's version with a trailing + and dropped its games from the
+# store; ignoring it keeps the release version clean.
+ui-emulator/
