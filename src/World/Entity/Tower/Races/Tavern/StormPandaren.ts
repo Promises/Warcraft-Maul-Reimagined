@@ -20,7 +20,10 @@ export class StormPandaren extends Tower implements AttackActionTower {
                     tempUnit?.issueOrderAt('clusterrockets', target.x, target.y);
                     break;
                 case 2:
-                    tempUnit?.addAbility(FourCC('A00F')); // Flame Strike
+                    // A00F is a Storm Bolt (single-target stun), not the Flame Strike the tooltip
+                    // promises, so 'flamestrike' never fired. A09N is a real Flame Strike of his tier
+                    // (the Void Cult's, reused as-is); it casts at a point like the other rolls.
+                    tempUnit?.addAbility(FourCC('A09N')); // Flame Strike
                     tempUnit?.issueOrderAt('flamestrike', target.x, target.y);
                     break;
                 case 3:
@@ -36,8 +39,10 @@ export class StormPandaren extends Tower implements AttackActionTower {
                     tempUnit?.issueOrderAt('rainoffire', target.x, target.y);
                     break;
                 default:
-                    tempUnit?.addAbility(FourCC('A00J')); // Rain of Fire
-                    tempUnit?.issueOrderAt('fanofknives', target.x, target.y);
+                    // Fan of Knives is a no-target spell: ordered at a point it never cast. It strikes
+                    // around the dummy, which stands at the tower.
+                    tempUnit?.addAbility(FourCC('A00J')); // Fan of Knives
+                    tempUnit?.issueImmediateOrder('fanofknives');
                     break;
             }
         }
