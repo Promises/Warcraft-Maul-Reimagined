@@ -25,6 +25,7 @@ export class TowerConstruction {
 
     private towerConstructTrigger: Trigger;
     private towerUpgradeTrigger: Trigger;
+    private towerUpgradeCancelTrigger: Trigger;
     private readonly _towerTypes: TowerMap<number, object>;
     public genericAttacks: Map<number, GenericAutoAttackTower> = new Map<number, GenericAutoAttackTower>();
     public killingActions: Map<number, KillingActionTower> = new Map<number, KillingActionTower>();
@@ -58,6 +59,16 @@ export class TowerConstruction {
         this.towerUpgradeTrigger.registerAnyUnitEvent(EVENT_PLAYER_UNIT_UPGRADE_FINISH);
         this.towerUpgradeTrigger.addAction(() => this.UpgradeTower());
 
+        // A cancelled upgrade leaves the tower its old type but holding the stale order it had when the
+        // upgrade began, so a told tower shoots at nothing until re-ordered. A stop clears it; there is
+        // no SetupTower here because the type did not change. Finish is handled in UpgradeTower().
+        this.towerUpgradeCancelTrigger = Trigger.create();
+        this.towerUpgradeCancelTrigger.registerAnyUnitEvent(EVENT_PLAYER_UNIT_UPGRADE_CANCEL);
+        this.towerUpgradeCancelTrigger.addAction(() => {
+            const tower = Unit.fromEvent();
+            tower?.issueImmediateOrder('stop');
+        });
+
 
         this.genericAttackTrigger = Trigger.create();
         TriggerRegisterPlayerUnitEventSimple(this.genericAttackTrigger.handle, Player(COLOUR.NAVY)!, EVENT_PLAYER_UNIT_ATTACKED);
@@ -82,6 +93,10 @@ export class TowerConstruction {
             Log.Error("Could not get affected tower for upgrade")
             return;
         }
+        // Clear the stale order the finished upgrade leaves behind, before Sell/SetupTower re-attach the
+        // logic: a tower that was told to attack otherwise keeps firing at nothing until re-ordered. It
+        // costs an untold tower nothing (it re-acquires in 0.3-0.5s either way). See the cancel trigger.
+        tower.issueImmediateOrder('stop');
         // The harness waits for this: a structure reads as its new type from the upgrade's start
         SyncTrace.note('upgraded', `${SyncTrace.unit(tower)} type=${DecodeFourCC(tower.typeId)}`);
         const owner: Defender | undefined = this.game.players.get(tower.owner.id);
