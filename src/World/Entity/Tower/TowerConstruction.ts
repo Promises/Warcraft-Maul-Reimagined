@@ -60,8 +60,8 @@ export class TowerConstruction {
         this.towerUpgradeTrigger.addAction(() => this.UpgradeTower());
 
         // A cancelled upgrade leaves the tower its old type but holding the stale order it had when the
-        // upgrade began, so a told tower shoots at nothing until re-ordered. A stop clears it; there is
-        // no SetupTower here because the type did not change. Finish is handled in UpgradeTower().
+        // upgrade began, so a told tower stands idle until re-ordered. A stop clears it; there is no
+        // SetupTower here because the type did not change. Finish is handled in ConstructionFinished().
         this.towerUpgradeCancelTrigger = Trigger.create();
         this.towerUpgradeCancelTrigger.registerAnyUnitEvent(EVENT_PLAYER_UNIT_UPGRADE_CANCEL);
         this.towerUpgradeCancelTrigger.addAction(() => {
@@ -93,10 +93,6 @@ export class TowerConstruction {
             Log.Error("Could not get affected tower for upgrade")
             return;
         }
-        // Clear the stale order the finished upgrade leaves behind, before Sell/SetupTower re-attach the
-        // logic: a tower that was told to attack otherwise keeps firing at nothing until re-ordered. It
-        // costs an untold tower nothing (it re-acquires in 0.3-0.5s either way). See the cancel trigger.
-        tower.issueImmediateOrder('stop');
         // The harness waits for this: a structure reads as its new type from the upgrade's start
         SyncTrace.note('upgraded', `${SyncTrace.unit(tower)} type=${DecodeFourCC(tower.typeId)}`);
         const owner: Defender | undefined = this.game.players.get(tower.owner.id);
@@ -147,6 +143,14 @@ export class TowerConstruction {
         if (!tower) {
             Log.Error("Could not get affected tower for construction ended event")
             return;
+        }
+        // This trigger is registered before UpgradeTower's, so on an upgrade finish it runs first -
+        // clear the stale order here, before the class is re-attached, or a tower that was told to
+        // attack (or whose constructor orders a cast) stands idle afterwards, holding an order aimed at
+        // nothing, until re-ordered. Only on an upgrade; a fresh build has no order yet. Cancel is
+        // handled by its own trigger.
+        if (GetTriggerEventId() === (EVENT_PLAYER_UNIT_UPGRADE_FINISH as unknown as eventid)) {
+            tower.issueImmediateOrder('stop');
         }
         const owner: Defender | undefined = this.game.players.get(tower.owner.id);
         tower.removeAbility(FourCC('ARal'))
