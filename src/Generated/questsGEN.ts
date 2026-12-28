@@ -11,10 +11,28 @@ interface Quest {
 
 export const Quests: Quest[] = [
     {
+        title: `5.0.0 - 21`,
+        icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
+        stype: 0,
+        body: `Updates:\n- Fixed: the Prawn's own 1000-damage attack never landed, because casting Water Spray ate every shot; a kept caster sprays instead, so her attack lands and the spray still hits.\n- Fixed: the Demonized Dreadlord never cast Vampiric Frenzy (it needed a research the map never grants); it now casts it for +100% attack speed.\n- Fixed: the creep ability Walk it Off did nothing; slowed creeps now take 0.5% less damage per creep level as its tooltip says (about 17% by wave 34), so slowed creeps and bosses are a little tougher.\n- Your first games now show an example maze automatically; once you have a few games behind you it stops. The action bar button and -maze still toggle it any time.`,
+    },
+    {
+        title: `5.0.0 - 20`,
+        icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
+        stype: 0,
+        body: `Updates:\n- Fixed: a tower you had told to attack (or ordered to cast) stopped shooting after you upgraded it, firing at nothing until you re-ordered it; it now wakes on its own, and the same when an upgrade is cancelled.\n- Fixed: the Storm Pandaren lost two of his six random spells - Flame Strike cast nothing and Fan of Knives missed; all six now fire.`,
+    },
+    {
+        title: `5.0.0 - 19`,
+        icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
+        stype: 0,
+        body: `Updates:\n- Hybrid Random is now a draft: it rolls two towers for each of the nine tiers and you pick one per tier, hovering to read each. Your build fills in the middle as you choose; Confirm locks it in and opens your build menu.\n- Elementalist is no longer offered by Random in Blitz.`,
+    },
+    {
         title: `5.0.0 - 18`,
         icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
         stype: 0,
-        body: `Updates:\n- A new adaptive difficulty: instead of a fixed multiplier it starts gentle and adjusts to how the team is doing - leak and it eases, keep clearing and it climbs, so you settle near your own edge. Each player pulls only a little around the team's level (nobody stuck on trivial or impossible), and the creep abilities ramp on their own.\n- Blitz is now always adaptive: the mode vote offers Classic and Blitz (Adaptive), and the host settings add Adaptive as a Blitz difficulty. Classic keeps its fixed difficulties (Normal to Extreme).\n- Fixed: creeps could roll nearly every ability when a game started before a difficulty was set.\nUpdates:\n- Hybrid Random is now a draft: it rolls two towers for each of the nine tiers and you pick one per tier, hovering to read each. Your build fills in the middle as you choose; Confirm locks it in and opens your build menu.\n- Elementalist is no longer offered by Random in Blitz.`,
+        body: `Updates:\n- A new adaptive difficulty: instead of a fixed multiplier it starts gentle and adjusts to how the team is doing - leak and it eases, keep clearing and it climbs, so you settle near your own edge. Each player pulls only a little around the team's level (nobody stuck on trivial or impossible), and the creep abilities ramp on their own.\n- Blitz is now always adaptive: the mode vote offers Classic and Blitz (Adaptive), and the host settings add Adaptive as a Blitz difficulty. Classic keeps its fixed difficulties (Normal to Extreme).\n- Fixed: creeps could roll nearly every ability when a game started before a difficulty was set.`,
     },
     {
         title: `5.0.0 - 17`,
