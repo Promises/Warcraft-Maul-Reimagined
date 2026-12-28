@@ -14,13 +14,13 @@ export const Quests: Quest[] = [
         title: `5.0.0 - 21`,
         icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
         stype: 0,
-        body: `Updates:\n- Fixed: the Prawn's own 1000-damage attack never landed, because casting Water Spray ate every shot; a kept caster sprays instead, so her attack lands and the spray still hits.\n- Fixed: the Demonized Dreadlord never cast Vampiric Frenzy (it needed a research the map never grants); it now casts it for +100% attack speed.\n- Fixed: the creep ability Walk it Off did nothing; slowed creeps now take 0.5% less damage per creep level as its tooltip says (about 17% by wave 34), so slowed creeps and bosses are a little tougher.\n- Your first games now show an example maze automatically; once you have a few games behind you it stops. The action bar button and -maze still toggle it any time.`,
+        body: `Updates:\n- Fixed: the Demonized Dreadlord never cast Vampiric Frenzy (it needed a research the map never grants); it now casts it for +100% attack speed.\n- Fixed: the creep ability Walk it Off did nothing; slowed creeps now take 0.5% less damage per creep level as its tooltip says (about 17% by wave 34), so slowed creeps and bosses are a little tougher.\n- Fixed: the mid-game rating panel sent the highest score whichever star you clicked; it now sends the star you picked.\n- Your first games now show an example maze automatically; once you have a few games behind you it stops. The action bar button and -maze still toggle it any time.`,
     },
     {
         title: `5.0.0 - 20`,
         icon: `ReplaceableTextures\\CommandButtons\\BTNAmbush.blp`,
         stype: 0,
-        body: `Updates:\n- Fixed: a tower you had told to attack (or ordered to cast) stopped shooting after you upgraded it, firing at nothing until you re-ordered it; it now wakes on its own, and the same when an upgrade is cancelled.\n- Fixed: the Storm Pandaren lost two of his six random spells - Flame Strike cast nothing and Fan of Knives missed; all six now fire.`,
+        body: `Updates:\n- Fixed: a tower you had told to attack (or ordered to cast) stopped shooting after you upgraded it, firing at nothing until you re-ordered it; it now wakes on its own, and the same when an upgrade is cancelled.\n- Fixed: the Storm Pandaren lost two of his six random spells - Flame Strike cast nothing and Fan of Knives missed; all six now fire.\n- Fixed: the Prawn's own 1000-damage attack never landed, because casting Water Spray ate every shot; a kept caster sprays instead, so her attack lands and the spray still hits.`,
     },
     {
         title: `5.0.0 - 19`,
