@@ -21,6 +21,13 @@ export class Prawn extends Tower implements GenericAutoAttackTower, SellActionTo
         if (!this.sprayDummy) {
             this.sprayDummy = Unit.create(this.owner, FourCC('u008'), this.unit.x, this.unit.y, bj_UNIT_FACING);
             this.sprayDummy?.addAbility(FourCC('A086'));
+            // u008 has a 0.5s cast point, so at four attacks a second each new spray order cuts the
+            // last one off before it lands (measured: only 16 of 80 sprayed). Zero it on this dummy
+            // only (not in u008's data - every other dummy spell in the map relies on the default).
+            if (this.sprayDummy) {
+                BlzSetUnitRealField(this.sprayDummy.handle, UNIT_RF_CAST_POINT, 0);
+                BlzSetUnitRealField(this.sprayDummy.handle, UNIT_RF_CAST_BACK_SWING, 0);
+            }
         }
         // Follow the tower (a Prawn can be relocated); repositioning a locust costs no aura blip.
         if (this.sprayDummy) {
